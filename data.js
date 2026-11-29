@@ -1115,5 +1115,113 @@ confusion_matrix(y, pred).tolist()         # [[95, 0], [5, 0]]</pre>
 
    <div class="tip-box tip-info">💡 <b>我自己的教訓</b>：被帶偏的永遠是題目裡「看起來很重要」的那個字眼。真正有用的是照順序問三個問題，不讓直覺先出手。</div>
 
-   <p style="margin-top:24px">想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，題庫裡有統計檢定的題型；計算與程式輸出題則可以到<a href="ipas-s3-calc-mock.html">計算題模擬考</a>練手感。</p>`}
+   <p style="margin-top:24px">想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，題庫裡有統計檢定的題型；計算與程式輸出題則可以到<a href="ipas-s3-calc-mock.html">計算題模擬考</a>練手感。</p>`},
+  {id:'a12',date:'2026-11-29',cover:'images/a12-cover-godzilla.webp',tags:['iPAS','AI'],title:'哥吉拉想把大腦塞進手機：量化、剪枝，還是收個徒弟？',
+   excerpt:'先考你一題：另外建一個小網路學大模型的輸出，是量化還是蒸餾？這篇跟著哥吉拉和基多拉三顆頭，把剪枝、量化、知識蒸餾分清楚，順便招認我在模型壓縮題上錯過的 7 次。',
+   body:`<img src="images/a12-cover-godzilla.webp" alt="量化還是蒸餾：哥吉拉拿著放大鏡苦惱，基多拉在黑板前上課">
+   <div class="notion-asset-caption">左邊打包、右邊開班授課：都是幫模型瘦身，做法完全不同</div>
+
+   <div class="summary-box"><div class="summary-title">🎯 先別往下滑，考你一題</div>
+   <p>工程師想把模型放到手機上，於是<b>另外建一個較小的網路</b>，讓它學習原模型輸出的各類別機率。這是哪種技術？</p>
+   <p>(A) 模型量化<br>
+   (B) 知識蒸餾<br>
+   (C) 模型剪枝<br>
+   (D) 遷移學習</p>
+   <p>先在心裡選好，答案藏在下面的故事裡。</p></div>
+
+   <p>考完了，現在可以老實招認：這組名詞很短、定義也不長，我卻在<b>模型壓縮</b>（想辦法讓模型變小、跑得更快）的題目上一錯再錯。直接背定義太悶，我們請哥吉拉來示範。</p>
+
+   <hr style="border:none;border-top:1px solid var(--border);margin:24px 0">
+
+   <h4>一、哥吉拉的大腦裝不進手機</h4>
+   <p>哥吉拉訓練出一個超大模型，得意地想裝進手機，結果螢幕跳出一行字：空間不足。</p>
+   <p>牠跑去找基多拉。三顆頭一聽，各出一個主意，還差點吵起來。</p>
+
+   <div class="step-block"><div class="step-title"><span class="step-num">左頭</span>「沒在用的，剪掉！」</div>
+   <p>把貢獻很小的權重（常見是接近 0 的）或神經元拿掉，就像修掉用不到的樹枝。這招叫<b>剪枝 Pruning</b>，東西<b>變少</b>了。</p></div>
+
+   <div class="step-block"><div class="step-title"><span class="step-num">中頭</span>「數字不用記那麼細！」</div>
+   <p>23.7 度改說「大約 24 度」。把權重從 32 位元改成 8 位元來存，這招叫<b>量化 Quantization</b>。100 萬個權重改完還是 100 萬個，只是每個<b>變粗</b>了，存權重的空間大約剩四分之一。</p></div>
+
+   <div class="step-block"><div class="step-title"><span class="step-num">右頭</span>「收個徒弟吧！」</div>
+   <p>另外找一隻迷你哥吉拉（較小的模型），讓牠模仿大哥吉拉的判斷。這招叫<b>知識蒸餾 Distillation</b>，大的當老師，小的當學生。</p>
+   <p>老師教的是<b>軟標籤</b>，也就是整組機率。看一張照片，標準答案只寫「貓」，老師會說「貓 90%、狐狸 8%、汽車 2%」，學生因此知道貓跟狐狸比較像。</p></div>
+
+   <img src="images/a12-three-ideas-godzilla.webp" alt="基多拉三顆頭各出一個主意：剪掉、記粗一點、收徒弟">
+   <div class="notion-asset-caption">三顆頭三種主意：剪枝、量化、知識蒸餾</div>
+
+   <p>開頭那題的答案是 <b>B</b>：小網路在學原模型的輸出，這是右頭的收徒弟。「放到手機上」只是目的，三顆頭的主意都能用在這裡，不能拿來分辨。</p>
+
+   <h4>二、我是怎麼被三顆頭騙的</h4>
+   <p>我翻了錯題紀錄，只算留有日期、查得到我選了什麼的，一共 7 次：</p>
+   <table>
+     <thead><tr><th>日期</th><th>題目在問什麼</th><th>我選的</th><th>正解或該注意的事</th></tr></thead>
+     <tbody>
+       <tr><td>8/03</td><td>32 位元降成 8 位元屬於哪種技術</td><td>知識蒸餾</td><td>模型量化</td></tr>
+       <tr><td>9/14</td><td>遷移學習與知識蒸餾那一組</td><td>模型量化</td><td>量化根本不在這兩者的分界上</td></tr>
+       <tr><td>10/14</td><td>把接近 0 的權重移除是哪種做法</td><td>張量分解</td><td>剪枝</td></tr>
+       <tr><td>10/14</td><td>量化與剪枝，哪個敘述不正確</td><td>「蒸餾需要額外訓練」</td><td>那句是對的；錯的是「量化會減少參數個數」</td></tr>
+       <tr><td>10/21</td><td>重新訓練小網路，學大模型的軟標籤</td><td>模型量化</td><td>知識蒸餾</td></tr>
+       <tr><td>10/31</td><td>量化、剪枝、蒸餾，哪個敘述最不正確</td><td>「剪枝移除接近 0 的權重」</td><td>那句是對的；錯的又是「量化會減少參數個數」</td></tr>
+       <tr><td>10/31</td><td>用大模型的軟標籤訓練更小的新模型</td><td>模型量化</td><td>知識蒸餾</td></tr>
+     </tbody>
+   </table>
+   <div class="tip-box tip-warn">⚠️ 10/29 我才答對過一次蒸餾與量化的題目，10/31 又選錯。三顆頭換個問法，我就認不得了。</div>
+
+   <h4>三、兩句話問倒三顆頭</h4>
+   <div class="step-block"><div class="step-title"><span class="step-num">問 1</span>有沒有徒弟？</div>
+   <p>題目出現「老師／學生」「軟標籤」「模仿大模型的輸出」，就是<b>知識蒸餾</b>。</p>
+   <div class="step-done">✅ 完成：有師生關係就選蒸餾，不用往下問</div></div>
+
+   <div class="step-block"><div class="step-title"><span class="step-num">問 2</span>沒有徒弟的話，是變少還是變粗？</div>
+   <p>權重或神經元被拿掉是<b>剪枝</b>；個數不變、每個用較少位元存是<b>量化</b>。</p>
+   <div class="step-done">✅ 完成：看到「參數個數減少」，先確認說的不是量化</div></div>
+
+   <div class="tip-box tip-info">💡 我原本背的是「量化不用重新訓練」。這句只能當粗略提示：訓練後量化不需要重新訓練，但另有一種<b>量化感知訓練</b>，會在訓練時就模擬低位元的誤差。所以要看的是「有沒有學生在學老師」，不是「有沒有訓練」。</div>
+
+   <h4>四、兩個愛來串門子的名詞</h4>
+   <table>
+     <thead><tr><th>名詞</th><th>要解決什麼</th><th>做法</th></tr></thead>
+     <tbody>
+       <tr><td>遷移學習</td><td>自己的資料太少</td><td>拿預訓練模型當起點，接到新任務上</td></tr>
+       <tr><td>知識蒸餾</td><td>模型太大、太慢</td><td>訓練學生模型模仿老師</td></tr>
+       <tr><td>張量分解</td><td>權重矩陣太大</td><td>把大矩陣拆成幾個小矩陣相乘</td></tr>
+     </tbody>
+   </table>
+   <p>遷移學習和蒸餾都在「借用已經訓練好的模型」，所以容易搞混。先看題目抱怨什麼：<b>資料少</b>是遷移學習，<b>模型大或慢</b>是蒸餾。</p>
+
+   <h4>五、換你反擊：這句哪裡怪怪的？</h4>
+   <p>關於模型壓縮，下列敘述何者<b>最不正確</b>？</p>
+   <p>(A) 剪枝可移除貢獻很小的權重<br>
+   (B) 量化可大幅減少參數的個數<br>
+   (C) 蒸餾需要訓練一個學生模型<br>
+   (D) 量化可降低權重的儲存空間</p>
+   <table>
+     <thead><tr><th>選項</th><th>檢查</th><th>敘述</th></tr></thead>
+     <tbody>
+       <tr><td>A</td><td>剪枝就是拿掉東西</td><td>對</td></tr>
+       <tr><td>B</td><td>量化只改每個數字的位元數，個數不變</td><td>錯（本題答案）</td></tr>
+       <tr><td>C</td><td>學生模型要經過訓練才學得到</td><td>對</td></tr>
+       <tr><td>D</td><td>每個權重用的位元變少，空間就變小</td><td>對</td></tr>
+     </tbody>
+   </table>
+   <p>B 和 D 只差在「個數」與「空間」。這正是我 10/14、10/31 兩次掉下去的地方。</p>
+
+   <h4>六、帶得走的小抄</h4>
+   <table>
+     <thead><tr><th>看到題目有這些字</th><th>先想到</th></tr></thead>
+     <tbody>
+       <tr><td>老師、學生、軟標籤</td><td>知識蒸餾</td></tr>
+       <tr><td>位元數、浮點數轉整數、參數個數不變</td><td>模型量化</td></tr>
+       <tr><td>接近 0 的權重、移除神經元或連結</td><td>剪枝</td></tr>
+       <tr><td>矩陣拆解、低秩</td><td>張量分解</td></tr>
+       <tr><td>資料很少、沿用預訓練模型</td><td>遷移學習</td></tr>
+     </tbody>
+   </table>
+
+   <div class="tip-box tip-warn">⚠️ 這裡整理的是考題層次的分法。實務上剪枝、量化、蒸餾可以合併使用；剪枝後檔案是否真的變小、速度是否變快，也要看儲存格式與硬體支援。</div>
+
+   <div class="tip-box tip-info">💡 <b>我自己的教訓</b>：三顆頭的目標一模一樣，用「讓模型變小」去記，永遠分不開。要記的是每顆頭<b>動了模型的哪裡</b>。</div>
+
+   <p style="margin-top:24px">想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，題庫裡有模型壓縮的題型。</p>`}
 ];
