@@ -1223,5 +1223,103 @@ confusion_matrix(y, pred).tolist()         # [[95, 0], [5, 0]]</pre>
 
    <div class="tip-box tip-info">💡 <b>我自己的教訓</b>：三顆頭的目標一模一樣，用「讓模型變小」去記，永遠分不開。要記的是每顆頭<b>動了模型的哪裡</b>。</div>
 
-   <p style="margin-top:24px">想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，題庫裡有模型壓縮的題型。</p>`}
+   <p style="margin-top:24px">想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，題庫裡有模型壓縮的題型。</p>`},
+  {id:'a13',date:'2026-12-02',cover:'images/a13-cover-godzilla.webp',tags:['iPAS','AI'],title:'三個警衛都說自己最公平，我被騙了 5 次：公平性指標先問「分母是誰」',
+   excerpt:'準備 iPAS AI 應用規劃師中級科目三時，公平性指標（Demographic Parity、Equal Opportunity、Equalized Odds）我錯了 5 次，每次都不是不懂定義，而是沒先問分母是誰。這篇用三位警衛的比喻，加上二問判斷法與一題完整算式，帶你把三個指標分清楚。',
+   body:`<img src="images/a13-cover-godzilla.webp" alt="三個警衛都說自己最公平：公平性指標我錯了 5 次">
+   <div class="notion-asset-caption">三個警衛都說自己最公平，差別只在：你到底是跟誰比</div>
+
+   <div class="summary-box"><div class="summary-title">🎯 這篇文章帶你搞懂</div>
+   <ul>
+     <li>Demographic Parity、Equal Opportunity、Equalized Odds 三個指標，我是怎麼被同一類題目騙了 5 次</li>
+     <li>三個指標其實只差一件事：除法的分母是哪一群人</li>
+     <li>一套二問判斷法：題目有沒有提「資格」？提了的話，只管有資格的人，還是連沒資格的也管？</li>
+     <li>用我錯過的那題實際算一遍，包含最容易算錯的 FPR 分母</li>
+   </ul></div>
+
+   <p>前面幾篇寫的是輸出層、否定題、資料洩漏、全猜多數類、統計檢定、模型壓縮。這篇換一個聽起來很正義、做起來很傷腦筋的主題：<b>AI 的公平性指標</b>。</p>
+   <p>我翻了錯題本，公平性量化指標（L23402-3）這一類，<b>一共錯了 5 次</b>：10/23 一天錯 3 題，10/24 同一種題型再錯 1 題，11/01 又錯 1 題。每次我都覺得「這個我懂啊」，然後被題目送走。</p>
+
+   <hr style="border:none;border-top:1px solid var(--border);margin:24px 0">
+
+   <h4>一、我 5 次是怎麼錯的</h4>
+   <table>
+     <thead><tr><th>日期</th><th>題目</th><th>我選的</th><th>正解</th><th>我被什麼帶偏</th></tr></thead>
+     <tbody>
+       <tr><td>10/23</td><td>A 200 人（有資格 100）、B 100 人（有資格 40），看數字判斷哪些指標成立</td><td>只有 Equal Opportunity</td><td>Equal Opportunity 與 Equalized Odds 成立，Demographic Parity 不成立</td><td>算誤核准率時，B 的分母用了 100，其實要用沒資格的 60</td></tr>
+       <tr><td>10/23</td><td>「實際會還款的人當中，各族群核准比例相同」是哪個指標</td><td>Predictive Parity</td><td>Equal Opportunity</td><td>被「核准」兩個字帶走，沒注意到題目是從「實際會還款的人」開始算</td></tr>
+       <tr><td>10/23</td><td>「不論資格，整體核准率一致」是哪個指標</td><td>Equal Opportunity</td><td>Demographic Parity</td><td>漏看關鍵句「不論資格」</td></tr>
+       <tr><td>10/24</td><td>「不論有無資格，男女整體核准率相同」是哪個指標</td><td>Equal Opportunity</td><td>Demographic Parity</td><td>昨天才錯過同一種題，又漏看「不論有無資格」＋「整體」</td></tr>
+       <tr><td>11/01</td><td>A 200 人（有資格 100，核准 80＋沒資格核准 20）、B 100 人（有資格 40，核准 32＋沒資格核准 12）</td><td>三個指標全都成立</td><td>Equal Opportunity 與 Equalized Odds 成立，Demographic Parity 不成立</td><td>沒有真的去算 Demographic Parity，憑感覺就說成立</td></tr>
+     </tbody>
+   </table>
+   <div class="tip-box tip-warn">⚠️ 這 5 題的共通點不是「不懂定義」，而是<b>沒有先問：這個比例的分母是哪一群人？</b>三個指標的名字長得像一家人，分母卻各不相同。</div>
+
+   <h4>二、三位警衛登場</h4>
+   <p>想像一個貸款審核 AI，公司請了三位警衛，輪流檢查 A、B 兩個族群有沒有被公平對待。三位警衛都很認真，也都堅持自己才是最公平的那一位。</p>
+
+   <table>
+     <thead><tr><th>警衛</th><th>他只在意</th><th>分母是誰</th><th>他的盲點</th></tr></thead>
+     <tbody>
+       <tr><td>Demographic Parity<br>（大鍋飯警衛）</td><td>兩邊「整體核准率」要一樣，才不管你有沒有資格</td><td>所有人</td><td>為了湊出一樣的比例，可能把不夠格的人放行，也可能把夠格的人擋掉</td></tr>
+       <tr><td>Equal Opportunity<br>（伯樂警衛）</td><td>只盯「真正有資格的人」，兩邊被核准的比例（TPR）要一樣</td><td>有資格的人</td><td>沒資格的人被誤核准多少，他不管</td></tr>
+       <tr><td>Equalized Odds<br>（龜毛警衛）</td><td>有資格者核准率（TPR）要一樣，沒資格卻被誤核准的比例（FPR）也要一樣</td><td>有資格的人＋沒資格的人</td><td>最嚴格，也最難達成</td></tr>
+     </tbody>
+   </table>
+
+   <p>基多拉看完表格，三顆頭各自很有把握：左頭說「我背起來了！」，中頭說「三個我都會！」，右頭說「那為什麼還錯 5 次？」</p>
+   <p>哥吉拉面無表情：「因為你背的是名字，題目考的是分母。」</p>
+
+   <div class="tip-box tip-info">💡 嚴格程度排序：Demographic Parity（最寬鬆）＜ Equal Opportunity ＜ Equalized Odds（最嚴格）。Equalized Odds 等於 Equal Opportunity 再加上一個條件。</div>
+
+   <h4>三、我的二問判斷法</h4>
+   <p>我後來規定自己，看到公平性指標題，先不准選，照順序問兩個問題：</p>
+
+   <div class="step-block"><div class="step-title"><span class="step-num">問 1</span>題目有沒有提到「真正有資格」的人？</div>
+   <p>題目<b>完全沒提資格</b>，或是明說「不論資格」「整體核准率」，就是只看所有人的核准比例，選 <b>Demographic Parity</b>。我 10/23、10/24 的兩次，都是漏看了「不論資格」這四個字。</p>
+   <div class="step-done">✅ 完成：沒管資格、只看整體比例，收工選 Demographic Parity</div></div>
+
+   <div class="step-block"><div class="step-title"><span class="step-num">問 2</span>有提資格的話：只管有資格的人，還是沒資格的也管？</div>
+   <p>只要求「實際會還款的人當中，各族群被核准的比例一樣」，只出現 TPR，選 <b>Equal Opportunity</b>。如果選項同時出現 TPR 與 FPR（有資格者核准率一樣，而且沒資格者被誤核准的比例也一樣），選 <b>Equalized Odds</b>。</p>
+   <div class="step-done">✅ 完成：只有 TPR 是 Equal Opportunity；TPR 加 FPR 才是 Equalized Odds</div></div>
+
+   <img src="images/a13-three-guards-godzilla.webp" alt="二問判斷法：先問有沒有提資格，再問只管有資格者還是連沒資格者也管">
+   <div class="notion-asset-caption">二問判斷法：先看警衛的名牌，再看他點名的是哪一群人</div>
+
+   <div class="tip-box tip-info">💡 一句話：每一題都是除法，<b>通過的人 ÷ 那一群人</b>。三個指標的差別，只在「那一群人」是誰。</div>
+
+   <h4>四、拿我錯過的那題實際算一遍</h4>
+   <p><b>題目（11/01）</b>：A 族群 200 人，其中有資格 100 人，核准了 80 位有資格者加 20 位沒資格者；B 族群 100 人，其中有資格 40 人，核准了 32 位有資格者加 12 位沒資格者。請判斷哪些公平性指標成立。</p>
+   <p>我當時選了「三個全都成立」。正確做法是三個指標各算一次：</p>
+
+   <table>
+     <thead><tr><th>指標</th><th>算式</th><th>A</th><th>B</th><th>一樣嗎</th></tr></thead>
+     <tbody>
+       <tr><td>Demographic Parity</td><td>總核准 ÷ 總人數</td><td>(80+20)÷200 ＝ 0.50</td><td>(32+12)÷100 ＝ 0.44</td><td>❌ 不成立</td></tr>
+       <tr><td>Equal Opportunity（TPR）</td><td>有資格者核准 ÷ 有資格人數</td><td>80÷100 ＝ 0.80</td><td>32÷40 ＝ 0.80</td><td>✅ 成立</td></tr>
+       <tr><td>FPR（Equalized Odds 的另一半）</td><td>沒資格者核准 ÷ 沒資格人數</td><td>20÷(200−100) ＝ 0.20</td><td>12÷(100−40) ＝ 0.20</td><td>✅ 一樣</td></tr>
+     </tbody>
+   </table>
+
+   <p>TPR 一樣、FPR 也一樣，所以 <b>Equalized Odds 成立</b>。結論是：<b>Equal Opportunity 與 Equalized Odds 成立，Demographic Parity 不成立</b>。我錯在第一列，連 0.50 對 0.44 都沒算，就憑感覺說成立。</p>
+
+   <div class="tip-box tip-warn">⚠️ <b>最容易算錯的是 FPR 的分母</b>：要用「沒資格的總人數」，B 是 100−40＝60，不是 100。如果誤用 100，算出 12÷100＝0.12，會變成 0.12 對 0.20，結果誤判 Equalized Odds 不成立。10/23 那題我就是這樣踩到的。</div>
+
+   <h4>五、考場上我怎麼做</h4>
+   <table>
+     <thead><tr><th>看到題目有這些字</th><th>我先做的事</th></tr></thead>
+     <tbody>
+       <tr><td>「不論資格」「整體核准率」「完全沒提真實標籤」</td><td>選 Demographic Parity，先別被後面的「核准」帶走</td></tr>
+       <tr><td>「實際會還款的人當中」「真正符合資格者」</td><td>分母是有資格的人，選 Equal Opportunity</td></tr>
+       <tr><td>選項同時出現 TPR 與 FPR</td><td>選 Equalized Odds</td></tr>
+       <tr><td>題目給一堆人數，問哪些指標成立</td><td>三個指標各自算除法，先算清楚分母，再比 A、B</td></tr>
+       <tr><td>算 FPR</td><td>分母先用「總人數 − 有資格人數」算出沒資格的人數</td></tr>
+     </tbody>
+   </table>
+
+   <div class="tip-box tip-warn">⚠️ 這篇只處理 iPAS 科目三會考的三個指標。我的筆記記錄官方指引範圍只有 Demographic Parity、Equal Opportunity、Equalized Odds 這三個，像 Predictive Parity 這類名詞出現在選項時，要特別小心是干擾項。實務上要怎麼取捨公平性指標，這篇不討論。</div>
+
+   <div class="tip-box tip-info">💡 <b>我自己的教訓</b>：背名字沒用，要背的是「分母是誰」。看到公平性指標題，先找分母，再選警衛。</div>
+
+   <p style="margin-top:24px">想把公平性與去偏看得更清楚，可以到我做的<a href="ipas-公平性與去偏.html">公平性與去偏</a>；想實際練題，則可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，題庫裡有不少公平性指標的題型，考到滿意為止。</p>`}
 ];
