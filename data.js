@@ -1462,6 +1462,9 @@ confusion_matrix(y, pred).tolist()         # [[95, 0], [5, 0]]</pre>
 </tbody>
 </table>
 
+<img src="images/a15-curves-godzilla.webp" alt="同一座山，四種學習率：0.1 穩穩下山、1.0 來回震盪、1.1 越彈越高、10 飛出畫面變成 NaN">
+<div class="notion-asset-caption">同一座山，同一個哥吉拉，只差一個數字</div>
+
 <div class="tip-box tip-info">💡 <b>NaN 是怎麼來的？</b>NaN 是 Not a Number，「這不是一個數字」。電腦能存的數字有上限，一直放大就會溢位變成 inf；然後下一步要算「inf − inf」，電腦也算不出來，只好舉白旗，吐出 NaN。所以 NaN 的背後，通常是損失先一路爆炸。</div>
 
 <p>你看，同一個程式，只改了學習率一個數字，結果從「優雅下山」變成「飛出地球」。這就是為什麼考題看到<b>震盪、損失越來越大、NaN</b>，第一個要想到的都是同一個嫌犯。</p>
