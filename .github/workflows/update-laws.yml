@@ -4,7 +4,12 @@ on:
   schedule:
     # 每週一 台灣時間 08:00（UTC 00:00）
     - cron: "0 0 * * 1"
-  workflow_dispatch: {}   # 允許手動觸發
+  workflow_dispatch:      # 允許手動觸發
+    inputs:
+      fail_test:
+        description: "測試用：故意失敗，確認小蜜會傳 LINE 通知"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -14,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: 測試用故意失敗（只有手動勾選才會執行）
+        if: ${{ inputs.fail_test }}
+        run: exit 1
 
       - uses: actions/setup-node@v4
         with:
@@ -59,3 +68,13 @@ jobs:
             git commit -m "chore: 同步法規異動日期 $(date +%Y-%m-%d)"
             git push
           fi
+
+      - name: 失敗時請小蜜傳 LINE 通知
+        if: failure()
+        env:
+          NOTIFY_SECRET: ${{ secrets.XIAOMI_NOTIFY_SECRET }}
+          NOTIFY_URL: ${{ secrets.XIAOMI_WEBAPP_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          payload=$(python3 -c 'import json,os; print(json.dumps({"notify":True,"secret":os.environ["NOTIFY_SECRET"],"title":"每週法規同步失敗","text":"部落格 repo 的法規同步失敗了，下週一會自動再跑，或到這裡看原因並手動重跑：" + os.environ["RUN_URL"]}, ensure_ascii=False))')
+          curl -s -L --max-time 30 -H "Content-Type: application/json" --data-binary "$payload" "$NOTIFY_URL"
