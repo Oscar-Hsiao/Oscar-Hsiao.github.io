@@ -1400,5 +1400,99 @@ confusion_matrix(y, pred).tolist()         # [[95, 0], [5, 0]]</pre>
 
 <div class="tip-box tip-info">💡 <b>我自己的教訓</b>：先看題目叫我解決什麼，再看病人缺什麼。藥都認得，開錯一樣沒用。</div>
 
-<p style="margin-top:24px">想看過擬合和欠擬合的差別，可以玩我做的<a href="ipas-過擬合模型.html">過擬合 3D 模型</a>；想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>。</p>`}
+<p style="margin-top:24px">想看過擬合和欠擬合的差別，可以玩我做的<a href="ipas-過擬合模型.html">過擬合 3D 模型</a>；想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>。</p>`},
+  {id:'a15',date:'2026-12-08',cover:'images/a15-cover-godzilla.webp',tags:['iPAS','AI'],title:'損失飛到 NaN，我居然怪 Dropout：學習率題我錯了 3 次',
+   excerpt:'準備 iPAS AI 應用規劃師中級科目三時，損失震盪、越來越大、變成 NaN 這類題目，我被 Adam 和 Dropout 拐走，一共錯了 3 次。這篇用哥吉拉蒙眼下山的比喻，加上一個親手跑過的小實驗和症狀對照表，幫你記住：先怪學習率太大。',
+   body:`<img src="images/a15-cover-godzilla.webp" alt="損失飛到 NaN 我卻怪 Dropout：學習率題我錯了 3 次">
+<div class="notion-asset-caption">哥吉拉蒙著眼下山找谷底，一步跨太大，直接飛出地球</div>
+
+<div class="summary-box"><div class="summary-title">🎯 這篇文章帶你搞懂</div>
+<ul>
+<li>損失「震盪」「越來越大」「變成 NaN」，為什麼三種症狀都先怪學習率太大</li>
+<li>我同一種題型錯了 3 次，每次都被一個很有說服力的干擾項拐走</li>
+<li>用一個 5 行小實驗，親眼看學習率怎麼把損失推成 NaN</li>
+<li>一張症狀對照表，看到題目症狀就能對上病因</li>
+</ul></div>
+
+<p>先說結論：我每次都不是不會，是<b>太會聯想</b>。看到「損失不穩」，腦中馬上跳出一排名詞：Adam、Dropout、正則化……每個都聽起來很專業，每個都想幫忙，只有「把學習率調小」這種超無聊的答案，被我晾在旁邊。</p>
+<p>結果錯題本裡，這一類（L23103-3b）<b>一共錯了 3 次</b>。</p>
+
+<hr style="border:none;border-top:1px solid var(--border);margin:24px 0">
+
+<h4>一、我 3 次是怎麼被拐走的</h4>
+<table>
+<thead><tr><th>日期</th><th>題目重點</th><th>我選的</th><th>正解</th><th>我的內心戲</th></tr></thead>
+<tbody>
+<tr><td>09/20</td><td>SGD 學習率 0.5，損失一直震盪，選哪個改善</td><td>換成 Adam</td><td>把學習率降低</td><td>「Adam 比較高級，一定比較強」</td></tr>
+<tr><td>10/31</td><td>SGD 損失在高處劇烈震盪、無法收斂，最直接的改善</td><td>換成 Adam</td><td>把學習率調小</td><td>「上次錯過了，這次換個說法我就認不出來」</td></tr>
+<tr><td>10/31</td><td>損失越來越大，幾個 epoch 後變成 NaN，最可能原因</td><td>Dropout 比例過低</td><td>學習率過大</td><td>「Dropout 好像跟訓練有關，選它準沒錯」</td></tr>
+</tbody>
+</table>
+<div class="tip-box tip-warn">⚠️ 第二次的題目我甚至在同一天又錯了一次。當時我還覺得自己很勤奮，連續兩題都在認真選錯。</div>
+
+<h4>二、哥吉拉蒙眼下山</h4>
+<p>想像哥吉拉被蒙住眼睛，丟在山谷旁邊的山坡上，任務是走到谷底。他看不到整座山，只能用腳感覺「這裡往哪邊比較低」，然後<b>跨一步</b>。這一步跨多大，就是<b>學習率</b>。</p>
+
+<table>
+<thead><tr><th>步伐</th><th>哥吉拉的下場</th><th>損失曲線</th></tr></thead>
+<tbody>
+<tr><td>太小</td><td>一步只挪 1 公分，走到天黑還在半山腰，基多拉已經睡著了</td><td>下降得超級慢</td></tr>
+<tr><td>剛好</td><td>穩穩走到谷底，收工吃晚餐</td><td>順順下降</td></tr>
+<tr><td>太大</td><td>一步跨過谷底，落在對面山坡，而且比出發點還高</td><td>在高處震盪</td></tr>
+<tr><td>大到離譜</td><td>每跨一步就彈得更高，最後飛出大氣層</td><td>越來越大，然後 NaN</td></tr>
+</tbody>
+</table>
+
+<img src="images/a15-valley-godzilla.webp" alt="哥吉拉蒙眼下山：步伐太小、剛好、太大三種結果">
+<div class="notion-asset-caption">三種步伐，三種人生</div>
+
+<p>基多拉的三顆頭又開始開會了。左頭：「換個更高級的下山方法！」中頭：「把你腦袋隨機關掉一部分，會比較謙虛！」右頭：「把步伐縮小一點。」</p>
+<p>題目問「<b>最直接</b>」的時候，要選的就是右頭。左頭和中頭不是壞人，只是沒對準病因，哥吉拉現在的問題是<b>腿太長</b>，不是眼睛被蒙住。</p>
+
+<h4>三、5 行程式，親眼看它飛出地球</h4>
+<p>光講比喻不夠有感，我實際跑了一個最小的例子：目標是把 <code>x²</code> 降到最低（谷底在 x = 0），每一步 x 更新成 <code>x − 學習率 × 2x</code>，起點 x = 1。</p>
+
+<table>
+<thead><tr><th>學習率</th><th>x 的前幾步</th><th>發生什麼事</th></tr></thead>
+<tbody>
+<tr><td>0.1</td><td>1 → 0.8 → 0.64 → 0.51 → 0.41 ……</td><td>每步縮小 20%，穩穩走向 0</td></tr>
+<tr><td>1.0</td><td>1 → −1 → 1 → −1 → 1 ……</td><td>永遠在兩岸跳來跳去，<b>震盪</b>，到不了谷底</td></tr>
+<tr><td>1.1</td><td>1 → −1.2 → 1.44 → −1.73 → 2.07 ……</td><td>每步彈得更遠，<b>發散</b></td></tr>
+<tr><td>10</td><td>每步放大約 19 倍</td><td>第 242 步變成 inf（無限大），第 243 步變成 <b>NaN</b></td></tr>
+</tbody>
+</table>
+
+<div class="tip-box tip-info">💡 <b>NaN 是怎麼來的？</b>NaN 是 Not a Number，「這不是一個數字」。電腦能存的數字有上限，一直放大就會溢位變成 inf；然後下一步要算「inf − inf」，電腦也算不出來，只好舉白旗，吐出 NaN。所以 NaN 的背後，通常是損失先一路爆炸。</div>
+
+<p>你看，同一個程式，只改了學習率一個數字，結果從「優雅下山」變成「飛出地球」。這就是為什麼考題看到<b>震盪、損失越來越大、NaN</b>，第一個要想到的都是同一個嫌犯。</p>
+
+<h4>四、症狀對照表（考前背這張）</h4>
+<table>
+<thead><tr><th>題目的症狀</th><th>最可能的病因</th><th>最直接的處方</th></tr></thead>
+<tbody>
+<tr><td>損失下降得非常慢</td><td>學習率太小</td><td>調大一點</td></tr>
+<tr><td>損失在高處劇烈震盪、無法收斂</td><td>學習率太大</td><td>調小</td></tr>
+<tr><td>損失越來越大</td><td>學習率太大</td><td>調小</td></tr>
+<tr><td>損失變成 NaN</td><td>學習率過大（損失爆炸）</td><td>調小</td></tr>
+<tr><td>訓練損失一直降，驗證損失卻上升</td><td>過擬合，<b>不是</b>學習率</td><td>看上一篇：資料增強、Dropout、L2</td></tr>
+</tbody>
+</table>
+<div class="tip-box tip-warn">⚠️ 最後一列要小心：「訓練好、驗證差」是過擬合，Dropout 才有戲；「訓練本身就壞掉」才是學習率的事。我 10/31 那題，就是把兩種病搞混。</div>
+
+<div class="tip-box tip-info">💡 <b>補充</b>：這篇只談 iPAS 科目三的考法。實務上 NaN 也可能來自資料有缺值、算 log(0) 或除以 0 等原因，遇到時要逐項排查。但考題給的選項裡有「學習率過大」，它幾乎就是標準答案。</div>
+
+<h4>五、考場上我怎麼做</h4>
+<table>
+<thead><tr><th>看到題目有這些字</th><th>我先做的事</th></tr></thead>
+<tbody>
+<tr><td>「震盪」「無法收斂」</td><td>先想學習率太大，找「調小」的選項</td></tr>
+<tr><td>「損失越來越大」「NaN」</td><td>直接連到學習率過大，Dropout 之類的選項先放一邊</td></tr>
+<tr><td>「最直接」</td><td>針對病因的選項優先，換優化器之類的間接做法排後面</td></tr>
+<tr><td>「訓練好、驗證差」</td><td>改想過擬合，不是學習率</td></tr>
+</tbody>
+</table>
+
+<div class="tip-box tip-info">💡 <b>我自己的教訓</b>：越專業的選項越要小心，答案常常是那個最無聊的。哥吉拉飛出地球，不是因為他腦袋不夠隨機，是因為腿太長。</div>
+
+<p style="margin-top:24px">想看過擬合怎麼處理，可以讀上一篇的兩問判斷法；想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，把這種「選項都很專業」的題型多考幾次。</p>`}
 ];
