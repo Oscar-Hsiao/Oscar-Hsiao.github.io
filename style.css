@@ -200,8 +200,7 @@ body.sidebar-collapsed .sb-toggle{transform:rotate(180deg)}
   body.nav-open #navBtn{display:none}
   #navMask{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99}
   body.nav-open #navMask{display:block}
-  #main{padding-top:68px}
-  #main{margin-left:0;max-width:100vw;padding:24px}
+  #main{margin-left:0;max-width:100vw;padding:68px 24px 24px}
   .metric-grid{grid-template-columns:repeat(2,1fr)}
   .grid{grid-template-columns:1fr}
 }
