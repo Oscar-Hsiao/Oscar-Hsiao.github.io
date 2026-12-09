@@ -1125,6 +1125,7 @@ function renderCoeffSub(){
           <button class="btn btn-primary" onclick="addRefrigRow()">新增</button>
         </div>
       </div>
+      ${r134aBox()}
       ${coeffVersionBox('refrigerants')}`;
   }
   else if(coeffSub==='fuel'){
@@ -1557,6 +1558,48 @@ function addRefrigRow(){
   const gwp=( document.getElementById('nr-gwp') ? document.getElementById('nr-gwp').value : '' );
   COEFF.refrigerants.push({name,gwp:gwp?+gwp:null,ar:( document.getElementById('nr-ar') ? document.getElementById('nr-ar').value : '' )||'AR6'});
   saveCoeff(COEFF);renderCoeffSub();toast('已新增冷媒');
+}
+// R-134a GWP 舊紀錄更新（2026-12-09）：舊版把 R-134a 的 GWP 填成 1430（AR4），AR6 為 1530。
+// 每筆冷媒紀錄會存下當時的 GWP，所以只改係數表不夠；這裡提供按鈕，讓管理者看過前後差異再更新。
+const R134A_OLD=1430, R134A_NEW=1530;
+function r134aScan(){
+  const hits=[];let before=0,after=0;
+  Object.keys(REC||{}).forEach(yr=>Object.keys(REC[yr]||{}).forEach(mo=>{
+    ((REC[yr][mo]||{}).refrigerant||[]).forEach(r=>{
+      if(/134a/i.test(String(r.substance||''))&&Number(r.gwp)===R134A_OLD){
+        const b=Number(r.emission)||0,a=calcRefrig(r.kg,r.leakRate,R134A_NEW)||0;
+        hits.push(r);before+=b;after+=a;
+      }
+    });
+  }));
+  const coeffStale=(COEFF.refrigerants||[]).some(c=>/134a/i.test(String(c.name||''))&&Number(c.gwp)===R134A_OLD);
+  return {hits,before,after,coeffStale};
+}
+function r134aBox(){
+  const s=r134aScan();
+  if(!s.hits.length&&!s.coeffStale){
+    return `<div class="card" style="color:#787774;font-size:13px">R-134a：沒有需要更新的舊紀錄（GWP 都已是 ${R134A_NEW}）。</div>`;
+  }
+  return `<div class="card" style="border:1px solid #95640040;background:#FFFBF0">
+    <div class="section-title">R-134a 的 GWP 要更新</div>
+    <div style="font-size:13px;line-height:1.7;margin-bottom:10px">
+      舊版把 R-134a 的 GWP 填成 <b>${R134A_OLD}</b>（AR4 的值），AR6 應為 <b>${R134A_NEW}</b>。<br>
+      ${s.hits.length?`有 <b>${s.hits.length}</b> 筆舊冷媒紀錄還是用 ${R134A_OLD}，更新後排放量會從 <b>${s.before.toFixed(4)}</b> 變成 <b>${s.after.toFixed(4)}</b> tCO₂e。`:'沒有舊紀錄需要更新。'}
+      ${s.coeffStale?`<br>係數表裡的 R-134a 也還是 ${R134A_OLD}，會一起改。`:''}
+    </div>
+    <button class="btn btn-primary admin-only" onclick="r134aApply()">更新 R-134a 舊紀錄並重算</button>
+  </div>`;
+}
+function r134aApply(){
+  const s=r134aScan();
+  if(!s.hits.length&&!s.coeffStale){toast('沒有需要更新的項目');return;}
+  if(!confirm(`將把 ${s.hits.length} 筆 R-134a 紀錄的 GWP 由 ${R134A_OLD} 改為 ${R134A_NEW}，排放量由 ${s.before.toFixed(4)} 變成 ${s.after.toFixed(4)} tCO₂e。\n\n建議先匯出備份。要繼續嗎？`))return;
+  s.hits.forEach(r=>{r.gwp=R134A_NEW;});
+  (COEFF.refrigerants||[]).forEach(c=>{if(/134a/i.test(String(c.name||''))&&Number(c.gwp)===R134A_OLD)c.gwp=R134A_NEW;});
+  Object.keys(REC).forEach(yr=>recalcYear(yr));
+  saveRec(REC);saveCoeff(COEFF);
+  renderCoeffSub();
+  toast(`已更新 ${s.hits.length} 筆 R-134a 紀錄並重算`);
 }
 function updateFuelCoeff(k,v){COEFF.fuel.gasoline92[k]=+v;saveCoeff(COEFF);}
 function updateSepticCoeff(k,v){COEFF.septicTank[k]=+v;saveCoeff(COEFF);}
