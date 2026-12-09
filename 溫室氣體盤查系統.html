@@ -272,7 +272,7 @@ const DEFAULT_COEFF={
     {year:2023,factor:0.494,note:'台電官方公告'},
   ],
   refrigerants:[
-    {name:'R-134a / HFC-134a',gwp:1430,ar:'AR6'},
+    {name:'R-134a / HFC-134a',gwp:1530,ar:'AR6'},
     {name:'R-410A',gwp:2256,ar:'AR6'},
     {name:'R-22',gwp:1960,ar:'AR6'},
     {name:'R-600a (isobutane)',gwp:null,note:'未公告'},
@@ -989,7 +989,7 @@ function renderCat1Sub(){
           <div class="form-group" style="min-width:160px"><div class="form-label">冷媒種類</div>
             <select id="rf-sub" onchange="syncGwp()">${COEFF.refrigerants.map(r=>`<option>${esc(r.name)}</option>`).join('')}</select></div>
           <div class="form-group"><div class="form-label">充填量(kg)</div><input id="rf-kg" type="number" placeholder="kg" style="width:90px"></div>
-          <div class="form-group"><div class="form-label">GWP 值</div><input id="rf-gwp" type="number" value="1430" style="width:90px"></div>
+          <div class="form-group"><div class="form-label">GWP 值</div><input id="rf-gwp" type="number" value="1530" style="width:90px"></div>
           <div class="form-group"><div class="form-label">逸散率</div><input id="rf-lr" type="number" value="0.003" style="width:90px"></div>
           <div class="form-group" style="justify-content:flex-end"><button class="btn btn-primary" onclick="addRefrig()">新增</button></div>
         </div>
