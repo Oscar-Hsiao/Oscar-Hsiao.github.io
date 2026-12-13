@@ -49,6 +49,8 @@ button.back{background:none;border:0;color:var(--muted);padding:6px 0;margin:2px
 .st:first-child{border-top:0}
 .st .n{color:var(--copper);font-family:var(--serif);font-size:18px;text-align:center}
 .st .g{font-size:15px}.st .g small{display:block;color:var(--muted);font-size:12px}
+.st .g small b{display:block;color:var(--cream);font-family:var(--serif);font-size:22px;line-height:1.3}
+#totalOrig{display:block}
 .st input{padding:8px 6px;font-size:16px;text-align:center;border-radius:9px}
 .st .x{background:none;border:0;color:var(--muted);font-size:20px;padding:0}
 .sth{display:grid;grid-template-columns:28px 1fr 64px 64px 30px;gap:8px;padding:8px 12px;color:var(--muted);font-size:11px;letter-spacing:.06em}
@@ -173,7 +175,7 @@ body.brewing{overflow:hidden}
     <div><label class="f" for="temp">水溫 °C</label><input id="temp" type="number" inputmode="numeric" min="60" max="100"></div>
   </div>
 
-  <div class="sum"><div><span>總水量</span><br><b id="totalW">—</b></div><div style="text-align:right"><span>總時間</span><br><b id="totalT">—</b></div></div>
+  <div class="sum"><div><span>總水量</span><br><b id="totalW">—</b><span id="totalOrig"></span></div><div style="text-align:right"><span>總時間</span><br><b id="totalT">—</b></div></div>
 
   <div class="steps">
     <div class="sth"><span>#</span><span>這一段</span><span>水量 %</span><span>秒數</span><span></span></div>
@@ -331,8 +333,8 @@ const PRESETS = {
   wang: {
     name: "Chad Wang（2017 世界手沖盃冠軍）", dose: 15, ratio: 16.67, temp: 93,
     steps: [
-      {n:"先注 30g（螺旋）", pct:12, sec:30},
-      {n:"中心注水到 250g", pct:88, sec:45},
+      {n:"第 1 次注水（螺旋）", pct:12, sec:30},
+      {n:"中心注水到滿", pct:88, sec:45},
       {n:"等水滴完", pct:0, sec:60}
     ],
     note: "粉 15g、水 250g，陶瓷 Hario V60（不預熱）。0:00 螺旋注 30g，0:30 起從中心慢慢注到 250g（約 40 到 45 秒），2:00 到 2:15 滴完。研磨要非常細（來源建議篩出約 400μm）。\n水溫：Barista Magazine 這頁寫 200°F（93°C），另一篇報導寫 92°C，兩邊差 1 度，我用 93。\n來源：Barista Magazine〈Chad Wang’s 2017 World Brewers Cup Championship Recipe〉。"
@@ -340,7 +342,7 @@ const PRESETS = {
   perger: {
     name: "Matt Perger（2012 世界手沖盃冠軍）", dose: 12, ratio: 16.67, temp: 97,
     steps: [
-      {n:"悶蒸 50g（要攪拌）", pct:25, sec:30},
+      {n:"悶蒸（要攪拌）", pct:25, sec:30},
       {n:"第 2 次注水", pct:25, sec:30},
       {n:"第 3 次注水", pct:50, sec:20},
       {n:"等水滴完", pct:0, sec:60}
@@ -350,9 +352,9 @@ const PRESETS = {
   hoffmann: {
     name: "James Hoffmann Ultimate V60（2007 世界咖啡師冠軍）", dose: 30, ratio: 16.67, temp: 94,
     steps: [
-      {n:"悶蒸 60g（0:15 輕輕旋轉）", pct:12, sec:45},
-      {n:"注水到 300g", pct:48, sec:30},
-      {n:"注水到 500g", pct:40, sec:30},
+      {n:"悶蒸（0:15 輕輕旋轉）", pct:12, sec:45},
+      {n:"第 2 次注水", pct:48, sec:30},
+      {n:"第 3 次注水", pct:40, sec:30},
       {n:"輕輕旋轉，等水滴完", pct:0, sec:105}
     ],
     note: "粉 30g、水 500g（兩杯份量），V60，研磨中細（像細砂糖）。悶蒸 60g 到 0:45，之後慢慢繞圈注水，1:15 到 300g、1:45 到 500g，注完輕輕旋轉一下，約 3:30 滴完。\n注意：Hoffmann 拿的是世界咖啡師大賽（2007）冠軍，不是手沖盃。來源頁面兩處時間不一致（有寫 1:15 到 1:30 注完 500g），我用摘要那組。水溫來源寫 93 到 96°C，我取 94。\n來源：LAMOSE、Hario USA 的 Hoffmann V60 食譜頁。"
@@ -398,6 +400,24 @@ function plan(){
     const pour = cum - prev; prev = cum;
     return { name:s.n, sec:s.sec, pct:s.pct, pour, cum };
   });
+}
+
+/* 原配方（內建範本，或已存的我的配方），給改粉量後對照用 */
+function original(){
+  return state.id.startsWith("r") ? recipes[+state.id.slice(1)] : PRESETS[state.id];
+}
+/* 總水量和原配方不同、且各段百分比沒改過，才逐段列出原配方克數 */
+function stepHTML(p, i){
+  if(!state.steps[i].pct) return "不注水";
+  const o = original();
+  let ref = "";
+  if(o && Math.round(o.dose*o.ratio) !== Math.round(state.dose*state.ratio)
+       && o.steps.map(x => x.pct).join() === state.steps.map(x => x.pct).join()){
+    const total = o.dose * o.ratio;
+    const upTo = n => Math.round(total * o.steps.slice(0, n).reduce((a,x) => a + x.pct, 0) / 100);
+    ref = "<br>原配方注 " + (upTo(i+1) - upTo(i)) + "g";
+  }
+  return "<b>注 " + p[i].pour + "g</b>累積 " + p[i].cum + "g" + ref;
 }
 
 /* ───────── 設定畫面 ───────── */
@@ -486,7 +506,7 @@ function loadPreset(id){
   $("dose").value = state.dose; $("ratio").value = state.ratio; $("temp").value = state.temp;
   setDripper(state.dripper); setGrinder(state.grinder); $("clicks").value = state.clicks; $("roast").value = state.roast; setGrind(state.grind); $("bean").value = state.bean;
   $("gearNote").textContent = id.startsWith("r") ? "" : (gr.gearNote || "");
-  $("presetNote").textContent = src.note || "";
+  $("presetNote").textContent = src.note ? (id.startsWith("r") ? src.note : "以下是原配方的說明，裡面的克數不會跟著你改的粉量變：\n" + src.note) : "";
   $("delRecipe").style.display = id.startsWith("r") ? "" : "none";
   renderSteps();
 }
@@ -495,7 +515,7 @@ function renderSteps(){
   state.steps.forEach((s,i) => {
     const d = document.createElement("div"); d.className = "st";
     d.innerHTML = `<div class="n">${i+1}</div>
-      <div class="g">${esc(s.n)}<small>${s.pct ? "注 "+p[i].pour+"g → 累積 "+p[i].cum+"g" : "不注水"}</small></div>
+      <div class="g">${esc(s.n)}<small>${stepHTML(p, i)}</small></div>
       <input type="number" inputmode="decimal" min="0" max="100" value="${s.pct}" data-i="${i}" data-k="pct" aria-label="水量百分比">
       <input type="number" inputmode="numeric" min="5" value="${s.sec}" data-i="${i}" data-k="sec" aria-label="秒數">
       <button class="x" data-del="${i}" aria-label="刪除這段">×</button>`;
@@ -518,6 +538,9 @@ function validate(){
 function summary(){
   const total = state.dose * state.ratio;
   $("totalW").textContent = isFinite(total) ? Math.round(total) + " g" : "—";
+  const o = original();
+  $("totalOrig").textContent = (o && Math.round(o.dose*o.ratio) !== Math.round(total))
+    ? "原配方：粉 " + o.dose + "g、水 " + Math.round(o.dose*o.ratio) + "g" : "";
   $("totalT").textContent = fmt(state.steps.reduce((a,s)=>a+(s.sec||0),0));
   const sum = state.steps.reduce((a,s)=>a+s.pct,0), n = $("pctNote");
   if(Math.abs(sum-100) > .01){ n.className = "note bad"; n.textContent = "各段水量加起來是 " + (Math.round(sum*100)/100) + "%，不是 100%。"; }
@@ -561,7 +584,7 @@ $("stepRows").addEventListener("input", e => {
   // 只更新文字，不重畫（避免輸入時掉焦點）
   const p = plan();
   document.querySelectorAll("#stepRows .st").forEach((row,i) => {
-    row.querySelector("small").textContent = state.steps[i].pct ? "注 "+p[i].pour+"g → 累積 "+p[i].cum+"g" : "不注水";
+    row.querySelector("small").innerHTML = stepHTML(p, i);
   });
   summary();
 });
