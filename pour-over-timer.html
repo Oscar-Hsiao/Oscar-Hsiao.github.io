@@ -261,7 +261,7 @@ const DRIPPERS = [
   ["Hario V60", ["Hario V60", "Hario V60（陶瓷）", "Hario V60（玻璃）", "Hario V60（金屬）", "Hario V60（塑膠）"]],
   ["Kalita", ["Kalita Wave 蛋糕濾杯（155）", "Kalita Wave 蛋糕濾杯（185）", "Kalita 梯形三孔（101／102）"]],
   ["摺紙", ["Origami 摺紙濾杯"]],
-  ["其他常見款", ["Melitta 單孔梯形濾杯", "Chemex", "Hario Switch", "Clever 聰明濾杯", "法蘭絨（濾布）", "AeroPress"]]
+  ["其他常見款", ["KADOU 星芒濾杯 M1", "Melitta 單孔梯形濾杯", "Chemex", "Hario Switch", "Clever 聰明濾杯", "法蘭絨（濾布）", "AeroPress"]]
 ];
 const DRIPPER_ALL = DRIPPERS.flatMap(g => g[1]);
 /* 研磨粗細：先給常用的，沒有再自己填 */
@@ -378,7 +378,7 @@ const store = {
 };
 
 const $ = id => document.getElementById(id);
-const VERSION = "2026-12-13.9";
+const VERSION = "2026-12-13.10";
 const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let toastT = null;
 function toast(msg, ms){ const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = "none"; }, ms || 6000); }
