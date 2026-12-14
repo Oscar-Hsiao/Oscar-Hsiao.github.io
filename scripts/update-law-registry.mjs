@@ -72,6 +72,12 @@ for (const r of rows) {
   updated++;
 }
 
+// 一部都比對不到代表下載錯檔或格式改了：直接失敗（會觸發 LINE 通知），不寫檔
+if (!updated) {
+  console.error("❌ 法規登記系統一部法規都比對不到，中止（不覆寫 law-registry-sync.json）");
+  process.exit(1);
+}
+
 const output = {
   updated: new Date().toISOString(),
   source: "全國法規資料庫（law.moj.gov.tw）",

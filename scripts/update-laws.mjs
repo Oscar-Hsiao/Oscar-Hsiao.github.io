@@ -58,6 +58,13 @@ for (const item of registry.laws) {
   if (JSON.stringify([item.amendDate, item.url, item.abolished]) !== before) updated++;
 }
 
+// 一筆都比對不到代表下載錯檔或格式改了：直接失敗（會觸發 LINE 通知），不寫檔
+const exactTotal = registry.laws.filter(i => i.matchType === "exact").length;
+if (exactTotal && unmatched.length === exactTotal) {
+  console.error(`❌ ${exactTotal} 筆全部比對不到，中止（不更新時間戳）`);
+  process.exit(1);
+}
+
 registry.updated = new Date().toISOString();
 writeFileSync(registryPath, JSON.stringify(registry, null, 2) + "\n", "utf8");
 
