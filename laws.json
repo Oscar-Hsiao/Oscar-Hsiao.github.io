@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T09:20:19.305Z",
+  "updated": "2026-12-14T09:48:52.880Z",
   "source": "全國法規資料庫（https://law.moj.gov.tw/）",
   "note": "日期由 GitHub Actions 每週自動同步；matchType=grouping 為彙整類別，不比對單一法規",
   "laws": [
