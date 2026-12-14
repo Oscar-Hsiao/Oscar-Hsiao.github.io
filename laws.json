@@ -167,8 +167,8 @@
       "id": "mac-09",
       "category": "machine",
       "group": null,
-      "name": "動力衝剪機械安全規則",
-      "matchType": "exact",
+      "name": "動力衝剪機械安全相關規定",
+      "matchType": "grouping",
       "amendDate": null,
       "url": null,
       "abolished": false
@@ -177,8 +177,8 @@
       "id": "mac-10",
       "category": "machine",
       "group": null,
-      "name": "手推刨床安全規則",
-      "matchType": "exact",
+      "name": "手推刨床安全相關規定",
+      "matchType": "grouping",
       "amendDate": null,
       "url": null,
       "abolished": false
@@ -187,8 +187,8 @@
       "id": "mac-11",
       "category": "machine",
       "group": null,
-      "name": "木材加工用圓盤鋸安全規則",
-      "matchType": "exact",
+      "name": "木材加工用圓盤鋸安全相關規定",
+      "matchType": "grouping",
       "amendDate": null,
       "url": null,
       "abolished": false
@@ -297,8 +297,8 @@
       "id": "mat-10",
       "category": "material",
       "group": null,
-      "name": "石綿危害預防標準",
-      "matchType": "exact",
+      "name": "石綿危害預防相關規定",
+      "matchType": "grouping",
       "amendDate": null,
       "url": null,
       "abolished": false
