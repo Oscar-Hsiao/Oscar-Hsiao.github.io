@@ -1497,5 +1497,123 @@ confusion_matrix(y, pred).tolist()         # [[95, 0], [5, 0]]</pre>
 
 <div class="tip-box tip-info">💡 <b>我自己的教訓</b>：越專業的選項越要小心，答案常常是那個最無聊的。哥吉拉飛出地球，不是因為他腦袋不夠隨機，是因為腿太長。</div>
 
-<p style="margin-top:24px">想看過擬合怎麼處理，可以讀上一篇的兩問判斷法；想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，把這種「選項都很專業」的題型多考幾次。</p>`}
+<p style="margin-top:24px">想看過擬合怎麼處理，可以讀上一篇的兩問判斷法；想實際練題，可以到<a href="ipas-s3-mock-exam.html">科目三模擬考</a>，把這種「選項都很專業」的題型多考幾次。</p>`},
+  {id:'a16',date:'2026-12-15',cover:'images/a16-cover-godzilla.webp',tags:['iPAS','AI'],title:'程式輸出題的 18 顆地雷：哥吉拉一路踩，踩出一張雷區地圖',
+   excerpt:'準備 iPAS AI 應用規劃師中級科目三時，程式輸出題一不小心就踩雷。這篇用哥吉拉走雷區的比喻，把 18 顆地雷分成方向雷、少一步雷、名字雷三種埋法，附一個親手跑過的全猜 0 小實驗，和 3 個不用跑程式的拆雷檢查。',
+   body:`<img src="images/a16-cover-godzilla.webp" alt="哥吉拉走在程式輸出題的雷區，腳下冒出 18 顆地雷">
+<div class="notion-asset-caption">哥吉拉走進「程式輸出題」雷區，一腳踩下去，轟！</div>
+
+<div class="summary-box"><div class="summary-title">🎯 這篇文章帶你搞懂</div>
+<ul>
+<li>iPAS 科目三的「程式輸出題」：考場沒有 Enter 鍵，只能用腦袋當 Python</li>
+<li>這片雷區我整理出 <b>18 顆地雷</b>，分成 3 種埋法，看懂埋法就能繞開</li>
+<li>一個親自跑過的小實驗：全猜 0 的模型，Accuracy 95% 為什麼還是廢物</li>
+<li>3 個考場拆雷檢查，不用跑程式也能抓到算錯</li>
+</ul></div>
+
+<p>程式輸出題長這樣：題目給你 3～5 行程式，問你「<b>印出來是什麼</b>」。平常寫程式，不確定就按 Enter 跑一下；考場上沒有 Enter 鍵，哥吉拉只能<b>用腦袋當 Python</b>。</p>
+<p>聽起來很簡單？這片雷區看起來是一片平地，其實<b>每隔幾步就埋著一顆</b>。哥吉拉一路踩，踩出了一張雷區地圖。</p>
+
+<hr style="border:none;border-top:1px solid var(--border);margin:24px 0">
+
+<h4>一、基多拉的三個探雷員</h4>
+<p>哥吉拉出發前，基多拉的三顆頭都自願當探雷員：</p>
+<table>
+<thead><tr><th>基多拉的頭</th><th>探雷方式</th><th>戰績</th></tr></thead>
+<tbody>
+<tr><td>左頭</td><td>「看起來就是這個！」（憑第一眼，不驗算）</td><td>踩雷王</td></tr>
+<tr><td>中頭</td><td>「選項 B 看起來最漂亮，選它。」</td><td>踩雷王第二名</td></tr>
+<tr><td>右頭</td><td>「等一下，先檢查答案長度對不對。」</td><td>最無聊，但活到最後</td></tr>
+</tbody>
+</table>
+<p>結論：<b>聽右頭的</b>。接下來這 18 顆雷，每一顆都是左頭和中頭踩出來的。</p>
+
+<h4>二、雷區地圖：3 種埋法</h4>
+<img src="images/a16-minefield-godzilla.webp" alt="雷區地圖：方向雷、少一步雷、名字雷三種埋法">
+<div class="notion-asset-caption">哥吉拉拿著地圖研究，基多拉三顆頭各指一個方向</div>
+
+
+<p><b>第一種：方向雷（7 顆）</b>。橫的、直的、左邊、右邊、列、欄，哥吉拉永遠只記得一半。</p>
+<table>
+<thead><tr><th>地雷位置</th><th>哥吉拉的一腳</th><th>實際答案</th><th>為什麼會爆</th></tr></thead>
+<tbody>
+<tr><td><code>A.sum(axis=1)</code>，A 是 2×3</td><td>[5 7 9]</td><td>[6 15]</td><td>axis=1 是橫著加每一列，答案長度＝列數 2</td></tr>
+<tr><td><code>A.sum(axis=0)</code>，同一個 A</td><td>[6 15]</td><td>[5 7 9]</td><td>axis=0 是直著加每一欄，答案長度＝欄數 3；上一顆剛爆完，這顆又選反</td></tr>
+<tr><td><code>df.isna().mean()</code>，欄 a、b 缺值比例</td><td>[0.67, 0.33]</td><td>[0.33, 0.67]</td><td>答案照欄名順序排，a 缺 1 個、b 缺 2 個，a、b 顛倒了</td></tr>
+<tr><td><code>B @ A</code>，B 是交換矩陣</td><td>[[6 5],[8 7]]</td><td>[[7 8],[5 6]]</td><td>B 站左邊，動的是兩列；[[6 5],[8 7]] 是 A @ B 的結果。口訣：右乘動欄，左乘動列</td></tr>
+<tr><td><code>confusion_matrix</code> 的排法</td><td>[[2,1],[2,1]]</td><td>[[2,1],[1,2]]</td><td>sklearn 排法是 [[TN,FP],[FN,TP]]；真實為 1 有 3 筆，第二列總和要是 3</td></tr>
+<tr><td>PCA 主成分個數（100 筆 × 6 特徵）</td><td>100</td><td>6</td><td>主成分個數看特徵數（欄），不看樣本數（列）</td></tr>
+<tr><td><code>train_test_split</code> 印 a、b 的形狀</td><td>(40,) (10,)</td><td>(40, 2) (10, 2)</td><td>回傳順序是 X訓練、X測試、y訓練、y測試；a、b 是 X 那組，有 2 欄</td></tr>
+</tbody>
+</table>
+<div class="tip-box tip-warn">⚠️ axis 那兩顆雷連續爆，而且<b>剛好選反</b>。哥吉拉一度懷疑自己的直覺是反著裝的，但只要永遠選另一個也不行，因為直覺有時是對的，只是不穩定。</div>
+
+<p><b>第二種：少一步雷（7 顆）</b>。公式明明知道，但少乘一個數、少減一個東西，就轟。</p>
+<table>
+<thead><tr><th>地雷位置</th><th>漏掉的那一步</th></tr></thead>
+<tbody>
+<tr><td>Softmax：<code>np.exp(z)/np.exp(z).sum()</code></td><td>沒認出這是 Softmax，沒想到<b>總和一定是 1</b>，總和不是 1 的選項直接刪</td></tr>
+<tr><td>離群值上圍籬 <code>q3 + 1.5*iqr</code></td><td>圍籬是 Q3 再往外加 1.5×IQR＝14.5，不是只要大於 Q3；所以 9 不算離群，只有 100 是</td></tr>
+<tr><td>StandardScaler，訓練集 fit、轉測試集</td><td>平均與標準差來自<b>訓練集</b>（5、5），(20−5)÷5＝3.0</td></tr>
+<tr><td><code>r2_score</code></td><td>殘差平方和是 1+0+1+0＝2（不是 1），R²＝1−2÷20＝0.9</td></tr>
+<tr><td><code>mean_absolute_error</code></td><td>名字寫 absolute 就是絕對值，不是平方；(2+0+4+0)÷4＝1.5</td></tr>
+<tr><td>梯度裁剪 g=[30,40]、max_norm=5</td><td>長度是 50，縮小倍數是 5÷50＝0.1，結果 [3.0, 4.0]；只除以 50 會漏掉乘回上限</td></tr>
+<tr><td>梯度裁剪 g=[3,4]、max_norm=10</td><td>倍數 2.0，但 <code>min(1.0, 2.0)</code> 取 1.0，裁剪只縮小不放大，所以不動</td></tr>
+</tbody>
+</table>
+
+<p><b>第三種：名字雷（4 顆）</b>。看到函數名字，大腦自動腦補它的意思，腦補錯了就爆。</p>
+<table>
+<thead><tr><th>地雷位置</th><th>哥吉拉腦補的</th><th>實際上</th></tr></thead>
+<tbody>
+<tr><td><code>pd.Series([10,20,30,40]).shift(1)</code></td><td>[nan, 20, 30, 40]，只把第一個換成 NaN</td><td>[nan, 10, 20, 30]，整排往下搬一格，尾巴被擠掉</td></tr>
+<tr><td><code>get_dummies(df, drop_first=True)</code> 的欄名</td><td>[sex_female, sex_male]</td><td>[sex_male]，字母排最前的 female 被丟掉</td></tr>
+<tr><td>全猜 0：<code>accuracy_score</code> 和 <code>f1_score</code></td><td>F1 應該有個中間值 0.5</td><td>0.8 和 0.0，TP＝0 就一路歸零</td></tr>
+<tr><td>全猜 0：Accuracy 和少數類 Recall</td><td>0.05 和 0.95（兩個放反）</td><td>0.95 和 0.0</td></tr>
+</tbody>
+</table>
+<p>最後兩顆是同一個考點「全猜多數類」，這顆雷<b>哥吉拉前後踩了 4 次</b>。基多拉三顆頭同時嘆氣。</p>
+
+<h4>三、親自跑一次：95 分的廢物模型</h4>
+<p>既然那顆雷這麼愛爆，乾脆在考場外把它拆開看。設定：100 筆資料，95 筆是 0（正常），5 筆是 1（瑕疵）。模型很懶，<b>每一筆都猜 0</b>。</p>
+<table>
+<thead><tr><th>指標</th><th>算法</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>Accuracy</td><td>猜對 95 筆 ÷ 100 筆</td><td><b>0.95</b></td></tr>
+<tr><td>少數類 Recall</td><td>抓到 0 個瑕疵 ÷ 實際 5 個</td><td><b>0.0</b></td></tr>
+<tr><td>F1（少數類）</td><td>Recall 是 0，就不用算了</td><td><b>0.0</b></td></tr>
+</tbody>
+</table>
+<div class="tip-box tip-info">💡 <b>白話版</b>：保全整晚坐在椅子上說「沒事沒事沒事」，365 天裡 360 天真的沒事，準確率 98.6%。但來的那 5 天小偷，他一個都沒抓到。他不是好保全，只是運氣好，剛好小偷很少。</div>
+<img src="images/a16-guard-godzilla.webp" alt="準確率 95%，一個賊都沒抓到：保全哥吉拉睡著，窗外 5 個小偷走過">
+<div class="notion-asset-caption">螢幕上的 95% 很漂亮，窗外的 5 個小偷也很漂亮</div>
+
+<p>所以看到「<b>全部預測為 0</b>」，反應只有一個：<b>先寫 TP＝0，Recall＝0，再去算 Accuracy</b>。順序不能反，先算出漂亮的 0.95，就是踩雷的前一步。</p>
+
+<h4>四、考場拆雷：3 個不用跑程式的檢查</h4>
+<table>
+<thead><tr><th>拆雷工具</th><th>怎麼用</th><th>能拆哪幾顆</th></tr></thead>
+<tbody>
+<tr><td>① 看答案長度</td><td><code>axis=1</code> 答案長度＝列數；<code>axis=0</code> 長度＝欄數</td><td>axis 兩顆、PCA、split 形狀</td></tr>
+<tr><td>② 看總和</td><td>Softmax 總和＝1；沒指定個數的 PCA，比例加起來＝1.0；混淆矩陣每列總和＝該真實類別的筆數</td><td>Softmax、PCA、混淆矩陣</td></tr>
+<tr><td>③ 反問「我漏了誰」</td><td>裁剪後新長度要剛好等於 max_norm；R² 的分母要有；MAE 先看名字是絕對值</td><td>梯度裁剪、R²、MAE、IQR 圍籬</td></tr>
+</tbody>
+</table>
+<div class="tip-box tip-warn">⚠️ 這 3 個工具不是萬能。<code>shift</code> 和 <code>drop_first</code> 這種「函數行為」的雷，沒有工具可拆，只能<b>認得它</b>：shift(1)＝整排往下搬一格；drop_first＝丟掉字母排最前面的類別。</div>
+
+<h4>五、過雷區的走法</h4>
+<table>
+<thead><tr><th>看到題目有這些字</th><th>先做的事</th></tr></thead>
+<tbody>
+<tr><td><code>print(...)</code></td><td>先看它印的是<b>哪一個變數</b>，再往回找</td></tr>
+<tr><td><code>axis</code>、<code>@</code>、<code>shape</code></td><td>畫一個小方格，標出列和欄，再算</td></tr>
+<tr><td>「全部預測為 0」</td><td>寫 TP、FN、FP、TN 四格，再算 Accuracy</td></tr>
+<tr><td>選項長得很像</td><td>先用答案長度和總和刪掉兩個，再細算</td></tr>
+</tbody>
+</table>
+
+<div class="tip-box tip-info">💡 <b>最後一句</b>：程式輸出題考的不是會不會寫 Python，是敢不敢相信自己的第一眼。哥吉拉的第一眼很準，可惜準在踩雷的位置。</div>
+
+<p style="margin-top:24px">想練手感，可以到<a href="ipas-s3-python-traps.html">Python 陷阱題</a>把這 3 種雷親手踩一遍；想看分類指標怎麼算，可以讀<a href="ipas-s3-calc-mock.html">計算題模擬考</a>。</p>
+`}
 ];
