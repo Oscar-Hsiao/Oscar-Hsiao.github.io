@@ -1615,5 +1615,133 @@ confusion_matrix(y, pred).tolist()         # [[95, 0], [5, 0]]</pre>
 <div class="tip-box tip-info">💡 <b>最後一句</b>：程式輸出題考的不是會不會寫 Python，是敢不敢相信自己的第一眼。哥吉拉的第一眼很準，可惜準在踩雷的位置。</div>
 
 <p style="margin-top:24px">想練手感，可以到<a href="ipas-s3-python-traps.html">Python 陷阱題</a>把這 3 種雷親手踩一遍；想看分類指標怎麼算，可以讀<a href="ipas-s3-calc-mock.html">計算題模擬考</a>。</p>
+`},
+  {id:'a17',date:'2026-12-27',cover:'images/ipas-final-cover-godzilla.webp',tags:['iPAS','AI'],title:'錯了 108 筆之後：一隻非工程師哥吉拉的 iPAS AI 中級通關紀錄',
+   excerpt:'準備 iPAS AI 應用規劃師中級科目三，不是工程師要怎麼過關？這篇是系列完結篇：哥吉拉拿著塑膠湯匙走進地下城，靠從考卷倒著學、一題變四題，和一本記了 108 筆的錯題本走出來。附錯題排行榜與前十篇攻略索引。',
+   body:`<img src="images/ipas-final-cover-godzilla.webp" alt="封面：哥吉拉抱著錯題本，站在考場門口">
+<div class="notion-asset-caption">通關了。懷裡那本，是一路上每次倒下的紀錄</div>
+
+<div class="summary-box"><div class="summary-title">🎯 這篇文章帶你搞懂</div>
+<ul>
+<li>不是工程師，準備 iPAS 中級科目三會先卡在哪一關</li>
+<li>先偷看魔王的招式再練功：從考卷倒著學的 4 個步驟</li>
+<li>一道考古題怎麼變成四道，讓「背答案」失效</li>
+<li>108 筆錯題統計出來的排行榜，和 5 個跟觀念無關的壞習慣</li>
+</ul></div>
+
+<p>哥吉拉通過 iPAS AI 應用規劃師中級了，考的是科目一和科目三「機器學習」。</p>
+<p>先說清楚，這隻哥吉拉<b>不是工程師</b>。（他是誰？就是這個部落格的主人，只是尾巴比較長。）科目三要考矩陣、機率、損失函數，還要看 Python 程式碼。對他來說，這就像拿著一把塑膠湯匙走進地下城。</p>
+<p>他能走出來，靠的不是突然變聰明，是一本<b>錯題本</b>。玩遊戲倒下了會回到存檔點，錯題本就是他的存檔點：從 6 月到 11 月，有編號的紀錄一共 <b>108 筆</b>。</p>
+
+<hr style="border:none;border-top:1px solid var(--border);margin:24px 0">
+
+<h4>一、第一關就卡住：看懂了，卻選不出來</h4>
+<p>進場前先盤點裝備，最破的一件是<b>基礎數學</b>：機率統計、矩陣、微分與最佳化。</p>
+<p>但真正讓哥吉拉抱頭的是另一件事：定義明明背得出來，題目換個情境就不會選。</p>
+<img src="images/ipas-final-stuck-godzilla.webp" alt="深夜書房，哥吉拉面對滿桌講義抱頭">
+<div class="notion-asset-caption">「定義我會背啊⋯⋯」可惜考卷沒有要他背</div>
+<p>隊友基多拉有三顆頭，遇到題目各有主張：</p>
+<table>
+<thead><tr><th>基多拉的頭</th><th>解題方式</th><th>下場</th></tr></thead>
+<tbody>
+<tr><td>左頭</td><td>「這個名詞我看過！」看到眼熟的就選</td><td>名詞是對的，用在這題是錯的</td></tr>
+<tr><td>中頭</td><td>「這個選項寫得最長，一定是它。」</td><td>長得漂亮，不代表答對</td></tr>
+<tr><td>右頭</td><td>「題目最後一句到底在問什麼？」</td><td>最囉唆，但活到最後</td></tr>
+</tbody>
+</table>
+<p>右頭說的才是重點，因為背定義跟解題是兩回事：</p>
+<table>
+<thead><tr><th>只背定義</th><th>考題實際在問的</th></tr></thead>
+<tbody>
+<tr><td>說得出 L1、L2 的定義</td><td>要讓不重要的特徵歸零，該選哪一個</td></tr>
+<tr><td>知道 Precision、Recall 是什麼</td><td>漏抓代價很高的情境，該看哪個指標</td></tr>
+<tr><td>聽過資料洩漏</td><td>這段程式的前處理順序，哪裡有問題</td></tr>
+</tbody>
+</table>
+
+<h4>二、先偷看魔王的招式，再決定練什麼</h4>
+<p>科目三的知識點排起來長長一串，從第一頁讀到最後一頁，很容易把力氣花在少考的地方。哥吉拉改成<b>從考卷倒著學</b>。</p>
+<div class="step-block"><div class="step-title"><span class="step-num">STEP 1</span>比對考古題</div><p>拿 114 年第二次、115 年第一次兩份科目三考古題，逐題標出它在考哪個觀念。</p><div class="step-done">✅ 完成：手上有一份魔王常用招式表</div></div>
+<div class="step-block"><div class="step-title"><span class="step-num">STEP 2</span>排優先順序</div><p>兩份都出現的先學，只出現一次的排後面，沒出現過的最後補。</p><div class="step-done">✅ 完成：知道今天該打哪一隻</div></div>
+<div class="step-block"><div class="step-title"><span class="step-num">STEP 3</span>用費曼學習法驗收</div><p>費曼學習法就是用白話把觀念講給別人聽，講不順代表還沒懂。哥吉拉請 AI 當追問的人：換句話再說一次、舉個反例、再說說它跟相近的觀念差在哪。</p><div class="step-done">✅ 完成：三層追問和驗收題都過了</div></div>
+<div class="step-block"><div class="step-title"><span class="step-num">STEP 4</span>整理成知識卡</div><p>一個觀念寫一張卡，放進 Obsidian（一套能把筆記互相連結的軟體）。卡上固定寫「看到什麼詞，就想到這個觀念」。</p><div class="step-done">✅ 完成：能從題目的關鍵字找回觀念</div></div>
+<img src="images/ipas-final-cards-godzilla.webp" alt="哥吉拉把知識卡釘上牆，用紅線連起來">
+<div class="notion-asset-caption">看起來像在辦案。嫌犯是「過擬合」，共犯是「資料洩漏」</div>
+<div class="tip-box tip-info">💡 <span>卡片上最實用的，是「看到什麼詞，就想到哪個觀念」這一欄。考卷不會先告訴你它在考什麼，它只丟給你情境和關鍵字，<b>要練的是從關鍵字走回觀念</b>。</span></div>
+
+<h4>三、同一隻怪打四次：一道原題＋三道變化</h4>
+<p>考古題只做原題，做到後來會記得「這題選 C」。左頭很得意，說他全都會了。右頭把題目換了兩個字，左頭就安靜了。</p>
+<p>所以後期改成每道原題後面接三道變化題，一次只做一題。拿「輸出層怎麼接」示範：</p>
+<table>
+<thead><tr><th>題目</th><th>改了什麼</th><th>示範題</th><th>答案</th></tr></thead>
+<tbody>
+<tr><td><span style="white-space:nowrap">原題</span></td><td><span style="white-space:nowrap">考古題本身</span></td><td>PyTorch 三類互斥、用 <code>CrossEntropyLoss</code>，輸出層怎麼接？</td><td>輸出 3 個數字，不接 Softmax（損失函數裡已經包含了）</td></tr>
+<tr><td><span style="white-space:nowrap">變化一</span></td><td><span style="white-space:nowrap">換情境</span></td><td>三類換成貓、狗、兔子，一張照片只有一隻</td><td>一樣，換湯不換藥</td></tr>
+<tr><td><span style="white-space:nowrap">變化二</span></td><td><span style="white-space:nowrap">改陷阱</span></td><td>改成 3 種疾病，<b>可以同時有</b></td><td>改用 Sigmoid，配二元交叉熵</td></tr>
+<tr><td><span style="white-space:nowrap">變化三</span></td><td><span style="white-space:nowrap">加深</span></td><td>承上，損失函數用 <code>BCEWithLogitsLoss</code>，還要自己接 Sigmoid 嗎？</td><td>不用，它也已經包含了</td></tr>
+</tbody>
+</table>
+<img src="images/ipas-final-variants-godzilla.webp" alt="地下城寶箱飛出四張題目卡">
+<div class="notion-asset-caption">打開一個寶箱，跳出四隻怪。這箱子不太划算，但很有用</div>
+<p>答錯的觀念，整理成一句口訣寫回知識卡。下次複習直接看口訣，不用重新找自己倒在哪裡。</p>
+<div class="tip-box tip-warn">⚠️ <span>用 AI 出變化題時，<b>AI 的答案和解析也可能出錯</b>。有疑問就回頭查官方學習指引；程式題最好實際跑一次再相信。</span></div>
+
+<h4>四、頒獎典禮：錯題排行榜</h4>
+<p>錯題本記的是「哪一題錯」。考完後把 108 筆攤開來數，才看得到「<b>同一個坑掉進去幾次</b>」。</p>
+<table>
+<thead><tr><th>名次</th><th>題型</th><th>筆數</th><th>哥吉拉最常踩的那一腳</th></tr></thead>
+<tbody>
+<tr><td>🥇 1</td><td>輸出層與損失函數搭配</td><td>9</td><td>多標籤配成 Softmax</td></tr>
+<tr><td>🥈 2</td><td>分類評估指標</td><td>8</td><td>Precision 與 Recall 的分母對調</td></tr>
+<tr><td>🥉 3</td><td>損失函數與離群值</td><td>6</td><td>不想被離群值拉走，卻選了 MSE</td></tr>
+<tr><td>🥉 3</td><td>Dropout 的訓練與推論模式</td><td>6</td><td>以為推論時還會隨機關掉神經元</td></tr>
+<tr><td>5</td><td>模型壓縮</td><td>5</td><td>量化和剪枝的定義互換</td></tr>
+</tbody>
+</table>
+<img src="images/ipas-final-ranking-godzilla.webp" alt="基多拉站上錯題排行榜頒獎台，哥吉拉在旁邊做筆記">
+<div class="notion-asset-caption">「怎麼又是我第一名？」全場只有哥吉拉在認真做筆記</div>
+<p>把前五名加起來：9＋8＋6＋6＋5＝<b>34 筆，占 108 筆的 31.5%</b>。也就是說，快三分之一的錯，集中在五個坑裡。</p>
+<div class="tip-box tip-info">💡 <span><b>白話版</b>：家裡地板有五塊會絆倒人的磁磚。與其練習跌倒的姿勢，不如先把那五塊修好。</span></div>
+<p>整理出來的坑，後來寫成十篇闖關攻略，卡在哪一關就點哪一篇：</p>
+<table>
+<thead><tr><th>關卡</th><th>攻略</th></tr></thead>
+<tbody>
+<tr><td>輸出層關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a7';renderNav();renderMain();window.scrollTo(0,0);">輸出層該接 Sigmoid 還是 Softmax</a></td></tr>
+<tr><td>否定題關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a8';renderNav();renderMain();window.scrollTo(0,0);">「下列何者最不正確」怎麼解</a></td></tr>
+<tr><td>偷看關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a9';renderNav();renderMain();window.scrollTo(0,0);">資料洩漏與 Pipeline 怎麼判斷</a></td></tr>
+<tr><td>假高分關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a10';renderNav();renderMain();window.scrollTo(0,0);">Accuracy 95%，卻一個詐騙都沒抓到</a></td></tr>
+<tr><td>檢定關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a11';renderNav();renderMain();window.scrollTo(0,0);">統計檢定怎麼選</a></td></tr>
+<tr><td>瘦身關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a12';renderNav();renderMain();window.scrollTo(0,0);">量化、剪枝、知識蒸餾怎麼分</a></td></tr>
+<tr><td>公平關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a13';renderNav();renderMain();window.scrollTo(0,0);">公平性指標先問「分母是誰」</a></td></tr>
+<tr><td>死背關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a14';renderNav();renderMain();window.scrollTo(0,0);">過擬合該用資料增強還是降低複雜度</a></td></tr>
+<tr><td>下山關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a15';renderNav();renderMain();window.scrollTo(0,0);">學習率太大與 NaN</a></td></tr>
+<tr><td>地雷關</td><td><a href="#" onclick="event.preventDefault();currentSection='articles-iPAS';currentArticle='a16';renderNav();renderMain();window.scrollTo(0,0);">程式輸出題的 18 顆地雷</a></td></tr>
+</tbody>
+</table>
+<p style="font-size:.88rem;color:var(--text2)">小提醒：排行榜只算有編號的紀錄，並依知識點歸類；各篇攻略是依題型另外翻紀錄數的，所以兩邊的次數會不一樣。</p>
+
+<h4>五、五個跟觀念無關的壞習慣</h4>
+<p>錯題看久了會發現，有些分數不是被魔王打掉的，是哥吉拉自己絆到尾巴。</p>
+<table>
+<thead><tr><th>壞習慣</th><th>絆倒的樣子</th><th>考場上的做法</th></tr></thead>
+<tbody>
+<tr><td>否定題選到正確的敘述</td><td>題目問「最不正確」，他開心地選了最正確的</td><td>先圈題目最後一句，四個選項逐項標 ✓／✗</td></tr>
+<tr><td>漏看關鍵字</td><td>題目說要「降低模型複雜度」，他跑去加照片</td><td>把這類條件圈起來再看選項</td></tr>
+<tr><td>兩個條件只滿足一個</td><td>顧到前面，忘了後面</td><td>把條件編號，選項要全部符合</td></tr>
+<tr><td>被背景故事帶走</td><td>看到「病歷」就緊張，忘了題目在問什麼</td><td>先判斷是哪一類題型，再看情境名詞</td></tr>
+<tr><td>只憑感覺選字母</td><td>中頭：「就 B 吧。」</td><td>旁邊寫幾個字的理由或算式</td></tr>
+</tbody>
+</table>
+<div class="tip-box tip-info">💡 <span><b>哥吉拉的教訓</b>：看解析時覺得懂，不代表下次會對。先自己寫出理由或算式，才分得出是真的懂，還是剛好猜中。</span></div>
+
+<h4>六、通關之後</h4>
+<p>通關畫面跑完，知識卡和錯題本都還在。之後工作上遇到 AI 的問題，哥吉拉有地方可以回頭查，不用再從塑膠湯匙開始。</p>
+<p>如果你也不是本科背景，可以從這三件事開始：</p>
+<ol><li>先找考古題，看清楚魔王會出什麼招。</li><li>每個觀念用自己的話講一次，講不順就再學一次。</li><li>錯題記下來，而且<b>要回頭數</b>。</li></ol>
+<img src="images/ipas-final-pass-godzilla.webp" alt="夕陽草地上，哥吉拉舉杯，和基多拉一起慶祝">
+<div class="notion-asset-caption">搞定！三顆頭難得意見一致</div>
+<div class="tip-box tip-info">💡 <span><b>最後一句</b>：錯題本變厚不是壞消息。每一筆都是一個已經被找到的坑，真正可怕的是那些還沒踩到的。</span></div>
+
+<p style="margin-top:24px">恭喜你看到這裡。換你進場了：<a href="ipas-s3-mock-exam.html">科目三模擬考</a>會從 600 題裡隨機抽 50 題，記得帶上你的錯題本。</p>
 `}
 ];
